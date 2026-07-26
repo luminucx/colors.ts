@@ -11,7 +11,7 @@ npm install colorts
 ```ts
 import color from "colorts";
 
-color.level = 3; // force truecolor in demos/CI screenshots
+color.level = 3; // force truecolor when you want it
 
 console.log(color("deployed").hex("#06d6a0").bold.toString());
 console.log(color.hex("#ff006e", "hot pink"));
