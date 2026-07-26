@@ -1,16 +1,25 @@
 {
   "compilerOptions": {
     "module": "commonjs",
-    "target": "es2015",
-    "sourceMap": false,
+    "target": "ES2019",
+    "lib": ["ES2019"],
     "declaration": true,
-    "lib": ["es2017"],
-    "outDir": "lib"
+    "sourceMap": false,
+    "outDir": "lib",
+    "rootDir": "src",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "newLine": "lf",
+    "types": ["node"]
   },
-  "include":[
+  "include": [
     "src/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "lib",
+    "tests"
   ]
 }

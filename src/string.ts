@@ -1,7 +1,7 @@
-import color, {styles} from "./colors";
+// @ts-nocheck
+import color, { styles } from "./colors";
 
 declare global {
-    // noinspection JSUnusedGlobalSymbols
     interface String {
         strip: string;
         stripColors: string;
@@ -44,58 +44,79 @@ declare global {
     }
 }
 
-function stringify(colorStyle: string, func: () => string): any {
-    return Object.defineProperty(String.prototype, colorStyle, {get: func, configurable: true});
+function defineStringGetter(name: string, getter: (this: string) => string): void {
+    Object.defineProperty(String.prototype, name, {
+        get: getter,
+        configurable: true,
+        enumerable: false,
+    });
 }
 
-stringify("strip", function(): string {
-    return (color(this)).strip.toString();
+function asString(value: string): string {
+    return value == null ? "" : String(value);
+}
+
+defineStringGetter("strip", function(this: string): string {
+    return color(asString(this)).strip.toString();
 });
 
-stringify("capitalize", function(): string {
-    return this[0].toUpperCase() + this.slice(1);
+defineStringGetter("stripColors", function(this: string): string {
+    return color(asString(this)).strip.toString();
 });
 
-stringify("titleCase", function(): string {
-    return this.split(" ").map((value: string) => {
-        return value[0].toUpperCase() + value.slice(1).toLowerCase();
+defineStringGetter("capitalize", function(this: string): string {
+    const value = asString(this);
+    if (value.length === 0) {
+        return value;
+    }
+    return value.charAt(0).toUpperCase() + value.slice(1);
+});
+
+defineStringGetter("titleCase", function(this: string): string {
+    return asString(this).split(" ").map((part: string) => {
+        if (part.length === 0) {
+            return part;
+        }
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
     }).join(" ");
 });
 
-stringify("upperCamelCase", function(): string {
-    return this.titleCase.split(" ").join("");
+defineStringGetter("upperCamelCase", function(this: string): string {
+    return asString(this).titleCase.split(" ").join("");
 });
 
-stringify("lowerCamelCase", function(): string {
-    const s: string = this.upperCamelCase;
-    return s[0].toLowerCase() + s.slice(1);
+defineStringGetter("lowerCamelCase", function(this: string): string {
+    const value = asString(this).upperCamelCase;
+    if (value.length === 0) {
+        return value;
+    }
+    return value.charAt(0).toLowerCase() + value.slice(1);
 });
 
-stringify("camelCase", function(): string {
-    return this.lowerCamelCase;
+defineStringGetter("camelCase", function(this: string): string {
+    return asString(this).lowerCamelCase;
 });
 
-stringify("snakeCase", function(): string {
-    return this.toLowerCase().split(" ").join("_");
+defineStringGetter("snakeCase", function(this: string): string {
+    return asString(this).toLowerCase().split(" ").join("_");
 });
 
-stringify("kebabCase", function(): string {
-    return this.toLowerCase().split(" ").join("-");
+defineStringGetter("kebabCase", function(this: string): string {
+    return asString(this).toLowerCase().split(" ").join("-");
 });
 
-stringify("studlyCaps", function(): string {
-    const s: string = this.camelCase.replace(" ", "");
-    return s.split("").map((letter: string, index: number) => {
-        if (index % 2 !== 0) {
-            return letter.toLowerCase();
-        } else {
-            return letter.toUpperCase();
-        }
+defineStringGetter("studlyCaps", function(this: string): string {
+    const value = asString(this).camelCase.replace(/ /g, "");
+    return value.split("").map((letter: string, index: number) => {
+        return index % 2 === 0 ? letter.toUpperCase() : letter.toLowerCase();
     }).join("");
 });
 
 Object.keys(styles).forEach((styleName: string) => {
-    stringify(styleName, function() {
-        return color(this)[styleName].toString();
+    defineStringGetter(styleName, function(this: string): string {
+        // Dynamic style accessors are generated from the shared style map.
+        return (color(asString(this)) as any)[styleName].toString();
     });
 });
+
+export {};

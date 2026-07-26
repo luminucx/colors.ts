@@ -1,37 +1,68 @@
-import {argv} from "process";
-
 export class System {
     public static colorSupported(): boolean {
-        let supported: boolean = false;
-        if ((argv.indexOf("--no-color") !== -1) ||
-            (argv.indexOf("--color=false") !== -1) || process.env.TERM === "dumb") {
-            supported = false;
-        } else if (System.colorEnabled() || System.colorAllowed()) {
-            supported = true;
-        } else {
-            supported = /^screen|^xterm|^vt100|color|ansi|cygwin|linux/i.test(process.env.TERM);
+        const noColor = process.env.NO_COLOR;
+        if (noColor != null && noColor !== "") {
+            return false;
         }
-        return supported;
+
+        if (
+            process.argv.indexOf("--no-color") !== -1 ||
+            process.argv.indexOf("--color=false") !== -1 ||
+            process.argv.indexOf("--color=never") !== -1
+        ) {
+            return false;
+        }
+
+        if (process.env.TERM === "dumb") {
+            return false;
+        }
+
+        if (System.colorAllowed() || System.forceColorEnabled()) {
+            return true;
+        }
+
+        if (System.isWin32()) {
+            return true;
+        }
+
+        if (System.colorTermEnv()) {
+            return true;
+        }
+
+        // Colors are useful when writing to a TTY. Non-TTY streams usually
+        // should not receive ANSI codes unless forced above.
+        if (process.stdout && process.stdout.isTTY) {
+            const term = process.env.TERM;
+            if (!term) {
+                return true;
+            }
+            return /^(screen|xterm|vt100|rxvt|linux|cygwin|ansi|color)/i.test(term) ||
+                /color|ansi|cygwin|linux/i.test(term);
+        }
+
+        return false;
     }
 
     private static isWin32(): boolean {
         return process.platform === "win32";
     }
 
-    private static hasColorOutput(): boolean {
-        return (process.stdout && !process.stdout.isTTY);
-    }
     private static colorTermEnv(): boolean {
-        return ("COLORTERM" in process.env);
+        return "COLORTERM" in process.env;
     }
 
     private static colorAllowed(): boolean {
-        return argv.indexOf("--color") !== -1 ||
-            argv.indexOf("--color=true") !== -1 ||
-            argv.indexOf("--color=always") !== -1;
-    }
-    private static colorEnabled(): boolean {
-        return  System.hasColorOutput() || System.isWin32() || System.colorTermEnv();
+        return process.argv.indexOf("--color") !== -1 ||
+            process.argv.indexOf("--color=true") !== -1 ||
+            process.argv.indexOf("--color=always") !== -1;
     }
 
+    private static forceColorEnabled(): boolean {
+        const force = process.env.FORCE_COLOR;
+        if (force == null) {
+            return false;
+        }
+        // FORCE_COLOR=0 disables; any other present value enables.
+        return force !== "0";
+    }
 }

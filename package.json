@@ -1,38 +1,45 @@
 {
   "name": "colorts",
-  "description": "Colors in node Js console",
-  "version": "0.1.63",
-  "author": "Shadrack Ndacayisenga",
-  "homepage": "https://github.com/shaselle/colors.js",
+  "description": "Terminal string styling for Node.js with TypeScript support",
+  "version": "1.0.0",
+  "author": "colorts contributors",
+  "homepage": "https://github.com/shaselle/colors.ts",
   "bugs": {
-    "url": "https://github.com/shaselle/colors.js/issues"
+    "url": "https://github.com/shaselle/colors.ts/issues"
   },
   "keywords": [
     "terminal",
-    "colors"
+    "colors",
+    "ansi",
+    "cli",
+    "typescript"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/shaselle/colors.js.git"
+    "url": "git+https://github.com/shaselle/colors.ts.git"
   },
   "license": "MIT",
   "scripts": {
-    "test": "node tests/test.js && node tests/safe_test.js"
+    "build": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json",
+    "test": "npm run build && node tests/test.js && node tests/safe_test.js",
+    "prepare": "npm run build"
   },
   "engines": {
-    "node": ">=8.1.90"
+    "node": ">=14"
   },
   "main": "lib/colors.js",
   "types": "lib/colors.d.ts",
-  "files": ["lib"],
+  "files": [
+    "lib",
+    "LICENSE",
+    "ReadMe.md"
+  ],
   "devDependencies": {
-    "@types/node": "^8.0.47",
-    "tslint": "^5.8.0",
-    "typescript": "^2.6.1"
+    "@types/node": "^18.19.0",
+    "typescript": "^5.4.5"
   },
   "directories": {
     "lib": "lib",
     "test": "tests"
-  },
-  "dependencies": {}
+  }
 }

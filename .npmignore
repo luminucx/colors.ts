@@ -1,4 +1,8 @@
+src
+tests
 tsconfig.json
 *.map
-src
-
+.github
+.travis.yml
+_config.yml
+*.tsbuildinfo

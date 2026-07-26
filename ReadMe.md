@@ -1,166 +1,164 @@
-# Colors.ts  [![Build Status](https://travis-ci.org/shaselle/colors.ts.svg?branch=master)](https://travis-ci.org/shaselle/colors.ts)
-[![Color.ts](https://user-images.githubusercontent.com/23441098/32871016-87f23ba4-ca33-11e7-879f-b04e689ad289.png)](https://github.com/shaselle/colors.ts)
+# Colors.ts
 
-## Write beautifully colored and styled text in Node.js terminal.
-Installing and using **Colorts** is a breeze; in both a TypeScript and JavaScript.
+## Write beautifully colored and styled text in the Node.js terminal
+
+**colorts** works in both TypeScript and JavaScript.
 
 ## Installation
 
-```bash 
-
+```bash
 npm install colorts
-
 ```
 
-## colors and styles!
+## Colors and styles
 
-### text colors
+### Text colors
 
-  - black
-  - red
-  - green
-  - yellow
-  - blue
-  - magenta
-  - cyan
-  - white
-  - gray
-  - grey
+- black
+- red
+- green
+- yellow
+- blue
+- magenta
+- cyan
+- white
+- gray
+- grey
 
-### text background colors
+### Background colors
 
-  - <span style="color:white;background:black">bgBlack</span>
-  - bgRed
-  - bgGreen
-  - bgYellow
-  - bgBlue
-  - bgMagenta
-  - bgCyan
-  - bgWhite
+- bgBlack
+- bgRed
+- bgGreen
+- bgYellow
+- bgBlue
+- bgMagenta
+- bgCyan
+- bgWhite
+- bgGray
+- bgGrey
 
-### text styles
+### Text styles
 
-  - reset
-  - <span style="font-weight:700;">bold</span>
-  - dim
-  - italic
-  - underline
-  - inverse
-  - hidden
-  - strikethrough
+- reset
+- bold
+- dim
+- italic
+- underline
+- inverse
+- hidden
+- strikethrough
 
-## Usage methods
-#### 1. TypeScript
-##### i. Normal String extension.
+## Usage
+
+### 1. TypeScript
+
+#### i. String extension
 
 ```ts
 import 'colorts/lib/string';
 
-console.log('hello'.green);                       // outputs green text
-console.log('i like cake and pies'.underline.red) // outputs red underlined text
-console.log('inverse the color'.inverse);         // inverses the color
-
+console.log('hello'.green);                       // green text
+console.log('i like cake and pies'.underline.red) // red underlined text
+console.log('inverse the color'.inverse);         // inverse colors
 ```
 
-##### ii. Direct color method
+#### ii. Safe color helper
 
 ```ts
-import color from 'colorts';
-import {echo} from 'colorts';
+import color, { echo } from 'colorts';
 
-console.log(colors('hello').green + "");                           // outputs green text
-console.log(colors('i like cake and pies').red.underline.toString) // outputs red underlined text
-echo(colors('inverse the color').inverse);                         // you can use echo to console.log safe colorts
-
+console.log(color('hello').green.toString());
+console.log(color('i like cake and pies').red.underline.toString());
+echo(color('inverse the color').inverse);
 ```
 
-#### 2. JavaScript
-##### i. Normal String extension.
+### 2. JavaScript
+
+#### i. String extension
 
 ```js
 require('colorts/lib/string');
 
-console.log('hello'.green);                       // outputs green text
-console.log('i like cake and pies'.underline.red) // outputs red underlined text
-console.log('inverse the color'.inverse);         // inverses the color
-
+console.log('hello'.green);
+console.log('i like cake and pies'.underline.red);
+console.log('inverse the color'.inverse);
 ```
 
-##### ii. Direct color method
+#### ii. Safe color helper
 
 ```js
-let color = require('colorts');
-let echo = require('colorts').echo;
+const color = require('colorts').default || require('colorts');
+const { echo } = require('colorts');
 
-console.log(colors('hello').green + "");                           // outputs green text
-console.log(colors('i like cake and pies').red.underline.toString) // outputs red underlined text
-echo(colors('inverse the color').inverse);                         // you can use echo to console.log safe colorts
-
+console.log(color('hello').green.toString());
+console.log(color('i like cake and pies').red.underline.toString());
+echo(color('inverse the color').inverse);
 ```
 
-I prefer the first way. Some people seem to be afraid of extending `String.prototype` and prefer the second way. 
+Prefer the string-extension style when it fits your codebase. If you want to avoid touching `String.prototype`, use the safe helper API instead.
 
-If you are writing good code you will never have an issue with the first approach. If you really don't want to
-touch `String.prototype`, the second usage will not touch `String` native object.
+## Enabling and disabling colors
 
-## Disabling Colors
+Colors are enabled for TTY output by default when the environment supports ANSI colors.
 
-To disable colors you can pass the following arguments in the command line to your application:
+Disable colors:
 
 ```bash
 node myapp.js --no-color
+# or
+NO_COLOR=1 node myapp.js
 ```
 
-## Bonus String Letter case Methods
+Force colors (useful in CI or piped output):
+
+```bash
+node myapp.js --color
+# or
+FORCE_COLOR=1 node myapp.js
+```
+
+## Bonus string case helpers
+
+These helpers are available when you import `colorts/lib/string`.
 
 - capitalize
 ```js
-    "james is a nice guy.".capitalize // James is nice guy.
-    " no one home.".capitalize       //  No one home.
-    "typescript".capitalize         // Typescript
-    "1st january 2018".capitalize  // 1st january 2018
+"james is a nice guy.".capitalize // James is a nice guy.
+"typescript".capitalize           // Typescript
 ```
+
 - titleCase
 ```js
-    "james is a nice guy.".titleCase // James Is Nice Guy.
-    " no one home.".titleCase       //  No One Home.
-    "tYpe scrIpt".titleCase        // Type Script
-    "1st january".titleCase       // 1st January 2018
+"james is a nice guy.".titleCase // James Is A Nice Guy.
+"tYpe scrIpt".titleCase          // Type Script
 ```
-- camelCase
+
+- camelCase / lowerCamelCase
 ```js
-    "james is a nice guy.".camelCase // jamesIsANiceGuy.
-    " no one home.".camelCase       //  nOneHome.
-    "type script".camelCase        // typeScript
+"type script".camelCase // typeScript
 ```
+
 - upperCamelCase
 ```js
-    "james is a nice guy.".upperCamelCase // JamesIsANiceGuy.
-    " no one home.".upperCamelCase       //  NOneHome.
-    "type script".upperCamelCase        // TypeScript
-```
-- lowerCamelCase
-```js
-    "james is a nice guy.".lowerCamelCase // jamesIsANiceGuy.
-    " no one home.".lowerCamelCase       //  nOneHome.
-    "type script".lowerCamelCase        // typeScript
+"type script".upperCamelCase // TypeScript
 ```
 
 - snakeCase
 ```js
-    "james is a nice guy.".snakeCase // james_is_nice_guy.
-    " no one home.".snakeCase //  no_one_home.
-    "super type script".snakeCase  // super_type_script
+"super type script".snakeCase // super_type_script
 ```
+
 - kebabCase
 ```js
-    "James is a nice guy.".kebabCase // james-is-nice-guy.
-    " no one home.".kebabCase //  no-one-home.
-    "super type script".kebabCase  // super-type-script
+"super type script".kebabCase // super-type-script
 ```
+
 - studlyCaps
 ```js
-    "james is a nice guy.".studlyCaps // JaMeSiSnIcEgUy.
-    " no one home.".studlyCaps //  NoOnEhOmE.
-    "super type script".studlyCaps  // SuPeRtYpEsCrIpT
+"super type script".studlyCaps // SuPeRtYpEsCrIpT
 ```
+
+## API stability
+
+Version 1.x preserves the existing public API surface (`color()`, `echo()`, `styles`, `Colors`, and `colorts/lib/string` prototype extensions). Future major versions may refine packaging and module formats.

@@ -1,33 +1,32 @@
 /*
+The MIT License (MIT)
 
- The MIT License (MIT)
+Original Library
+- Copyright (c) Marak Squires
+- Copyright (c) Sindre Sorhus
 
- Original Library
- - Copyright (c) Marak Squires
- - Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
+Additional Functionality
+- Copyright (c) colorts contributors
 
- Additional Functionality
- - Copyright (c) Shadrack Ndacayisenga <shaselloiel@gmail.com> (shaselekings.com)
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
 
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
-
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- THE SOFTWARE.
- */
-import {System} from "./system";
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+import { System } from "./system";
 
 export interface Style {
     open: string;
@@ -35,187 +34,182 @@ export interface Style {
     closeRe?: RegExp;
 }
 
+const ANSI_ESCAPE_RE = /[|\\{}()[\]^$+*?.]/g;
+const ANSI_SGR_RE = /\u001b\[\d+m/g;
+
+function escapeStringRegexp(str: string): string {
+    return str.replace(ANSI_ESCAPE_RE, "\\$&");
+}
+
+function createStyle(open: string, close: string): Style {
+    return {
+        open,
+        close,
+        closeRe: new RegExp(escapeStringRegexp(close), "g"),
+    };
+}
+
 export const styles: { [key: string]: Style } = {
-    bgBlack: {open: "\u001b[40m", close: "\u001b[49m"},
-    bgBlue: {open: "\u001b[44m", close: "\u001b[49m"},
-    bgCyan: {open: "\u001b[46m", close: "\u001b[49m"},
-    bgGray: {open: "\u001b[90m", close: "\u001b[49m"},
-    bgGreen: {open: "\u001b[42m", close: "\u001b[49m"},
-    bgGrey: {open: "\u001b[90m", close: "\u001b[49m"},
-    bgMagenta: {open: "\u001b[45m", close: "\u001b[49m"},
-    bgRed: {open: "\u001b[41m", close: "\u001b[49m"},
-    bgWhite: {open: "\u001b[47m", close: "\u001b[49m"},
-    bgYellow: {open: "\u001b[43m", close: "\u001b[49m"},
-    black: {open: "\u001b[30m", close: "\u001b[39m"},
-    blue: {open: "\u001b[34m", close: "\u001b[39m"},
-    bold: {open: "\u001b[1m", close: "\u001b[22m"},
-    cyan: {open: "\u001b[36m", close: "\u001b[39m"},
-    dim: {open: "\u001b[2m", close: "\u001b[22m"},
-    gray: {open: "\u001b[90m", close: "\u001b[39m"},
-    green: {open: "\u001b[32m", close: "\u001b[39m"},
-    grey: {open: "\u001b[90m", close: "\u001b[39m"},
-    hidden: {open: "\u001b[8m", close: "\u001b[28m"},
-    inverse: {open: "\u001b[7m", close: "\u001b[27m"},
-    italic: {open: "\u001b[3m", close: "\u001b[23m"},
-    magenta: {open: "\u001b[35m", close: "\u001b[39m"},
-    red: {open: "\u001b[31m", close: "\u001b[39m"},
-    reset: {open: "\u001b[0m", close: "\u001b[0m"},
-    strikethrough: {open: "\u001b[9m", close: "\u001b[29m"},
-    underline: {open: "\u001b[4m", close: "\u001b[24m"},
-    white: {open: "\u001b[37m", close: "\u001b[39m"},
-    yellow: {open: "\u001b[33m", close: "\u001b[39m"},
+    bgBlack: createStyle("\u001b[40m", "\u001b[49m"),
+    bgBlue: createStyle("\u001b[44m", "\u001b[49m"),
+    bgCyan: createStyle("\u001b[46m", "\u001b[49m"),
+    // Bright black background (common gray background mapping)
+    bgGray: createStyle("\u001b[100m", "\u001b[49m"),
+    bgGreen: createStyle("\u001b[42m", "\u001b[49m"),
+    bgGrey: createStyle("\u001b[100m", "\u001b[49m"),
+    bgMagenta: createStyle("\u001b[45m", "\u001b[49m"),
+    bgRed: createStyle("\u001b[41m", "\u001b[49m"),
+    bgWhite: createStyle("\u001b[47m", "\u001b[49m"),
+    bgYellow: createStyle("\u001b[43m", "\u001b[49m"),
+    black: createStyle("\u001b[30m", "\u001b[39m"),
+    blue: createStyle("\u001b[34m", "\u001b[39m"),
+    bold: createStyle("\u001b[1m", "\u001b[22m"),
+    cyan: createStyle("\u001b[36m", "\u001b[39m"),
+    dim: createStyle("\u001b[2m", "\u001b[22m"),
+    gray: createStyle("\u001b[90m", "\u001b[39m"),
+    green: createStyle("\u001b[32m", "\u001b[39m"),
+    grey: createStyle("\u001b[90m", "\u001b[39m"),
+    hidden: createStyle("\u001b[8m", "\u001b[28m"),
+    inverse: createStyle("\u001b[7m", "\u001b[27m"),
+    italic: createStyle("\u001b[3m", "\u001b[23m"),
+    magenta: createStyle("\u001b[35m", "\u001b[39m"),
+    red: createStyle("\u001b[31m", "\u001b[39m"),
+    reset: createStyle("\u001b[0m", "\u001b[0m"),
+    strikethrough: createStyle("\u001b[9m", "\u001b[29m"),
+    underline: createStyle("\u001b[4m", "\u001b[24m"),
+    white: createStyle("\u001b[37m", "\u001b[39m"),
+    yellow: createStyle("\u001b[33m", "\u001b[39m"),
 };
 
 export class Colors {
+    public styles: { [key: string]: Style } = styles;
+    private enabled: boolean;
+    private str: string;
+
+    constructor(str: string = "") {
+        this.str = str == null ? "" : String(str);
+        this.enabled = System.colorSupported();
+    }
+
     public get bgBlack(): Colors {
-        this.stylize("bgBlack");
-        return this;
+        return this.applyStyle("bgBlack");
     }
 
     public get bgBlue(): Colors {
-        this.stylize("bgBlue");
-        return this;
+        return this.applyStyle("bgBlue");
     }
 
     public get bgCyan(): Colors {
-        this.stylize("bgCyan");
-        return this;
+        return this.applyStyle("bgCyan");
     }
 
     public get bgGray(): Colors {
-        this.stylize("bgGray");
-        return this;
+        return this.applyStyle("bgGray");
     }
 
     public get bgGreen(): Colors {
-        this.stylize("bgGreen");
-        return this;
+        return this.applyStyle("bgGreen");
     }
 
     public get bgGrey(): Colors {
-        this.stylize("bgGrey");
-        return this;
+        return this.applyStyle("bgGrey");
     }
 
     public get bgMagenta(): Colors {
-        this.stylize("bgMagenta");
-        return this;
+        return this.applyStyle("bgMagenta");
     }
 
     public get bgRed(): Colors {
-        this.stylize("bgRed");
-        return this;
+        return this.applyStyle("bgRed");
     }
 
     public get bgWhite(): Colors {
-        this.stylize("bgWhite");
-        return this;
+        return this.applyStyle("bgWhite");
     }
 
     public get bgYellow(): Colors {
-        this.stylize("bgYellow");
-        return this;
+        return this.applyStyle("bgYellow");
     }
 
     public get black(): Colors {
-        this.stylize("black");
-        return this;
+        return this.applyStyle("black");
     }
 
     public get blue(): Colors {
-        this.stylize("blue");
-        return this;
+        return this.applyStyle("blue");
     }
 
     public get bold(): Colors {
-        this.stylize("bold");
-        return this;
+        return this.applyStyle("bold");
     }
 
     public get cyan(): Colors {
-        this.stylize("cyan");
-        return this;
+        return this.applyStyle("cyan");
     }
 
     public get dim(): Colors {
-        this.stylize("dim");
-        return this;
+        return this.applyStyle("dim");
     }
 
     public get gray(): Colors {
-        this.stylize("gray");
-        return this;
+        return this.applyStyle("gray");
     }
 
     public get green(): Colors {
-        this.stylize("green");
-        return this;
+        return this.applyStyle("green");
     }
 
     public get grey(): Colors {
-        this.stylize("grey");
-        return this;
+        return this.applyStyle("grey");
+    }
+
+    public get hidden(): Colors {
+        return this.applyStyle("hidden");
     }
 
     public get inverse(): Colors {
-        this.stylize("inverse");
-        return this;
+        return this.applyStyle("inverse");
     }
 
     public get italic(): Colors {
-        this.stylize("italic");
-        return this;
+        return this.applyStyle("italic");
     }
 
     public get magenta(): Colors {
-        this.stylize("magenta");
-        return this;
+        return this.applyStyle("magenta");
     }
 
     public get red(): Colors {
-        this.stylize("red");
-        return this;
+        return this.applyStyle("red");
+    }
+
+    public get reset(): Colors {
+        return this.applyStyle("reset");
     }
 
     public get strikethrough(): Colors {
-        this.stylize("strikethrough");
-        return this;
+        return this.applyStyle("strikethrough");
     }
 
     public get underline(): Colors {
-        this.stylize("underline");
-        return this;
+        return this.applyStyle("underline");
     }
 
     public get yellow(): Colors {
-        this.stylize("yellow");
-        return this;
+        return this.applyStyle("yellow");
     }
 
     public get strip(): Colors {
-        this.str = (`${this.str}`).replace(/\x1B\[\d+m/g, "");
+        this.str = this.str.replace(ANSI_SGR_RE, "");
         return this;
     }
 
     public get white(): Colors {
-        this.stylize("white");
-        return this;
-    }
-
-    public styles: { [key: string]: Style } = styles;
-    private enabled: boolean;
-    private styleKeys: string[];
-
-    constructor(private str: string = "") {
-        this.init();
+        return this.applyStyle("white");
     }
 
     public stylize(style: string): string {
-        const code: Style = this.styles[style];
-        if (this.enabled) {
-
-            this.str = code.open + this.str.replace(code.closeRe, code.open) + code.close;
-        }
+        this.applyStyle(style);
         return this.str;
     }
 
@@ -223,30 +217,27 @@ export class Colors {
         return this.str;
     }
 
-    private init(): void {
-        this.enabled = System.colorSupported();
-        this.styleKeys = Object.keys(this.styles);
-        this.styleKeys.forEach((key: string) => {
-            this.styles[key].closeRe = new RegExp(this.escapeStringRegexp(this.styles[key].close), "g");
-        });
+    public valueOf(): string {
+        return this.str;
     }
 
-    // noinspection JSMethodCanBeStatic
-    private escapeStringRegexp(str: string) {
-        if (typeof str !== "string") {
-
-            throw new TypeError("Expected a string.");
+    private applyStyle(style: string): Colors {
+        const code = this.styles[style];
+        if (!code) {
+            return this;
         }
-        return str.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&");
+        if (this.enabled) {
+            const closeRe = code.closeRe || new RegExp(escapeStringRegexp(code.close), "g");
+            this.str = code.open + this.str.replace(closeRe, code.open) + code.close;
+        }
+        return this;
     }
 }
 
 export default function color(str?: string): Colors {
-    return (new Colors(str));
+    return new Colors(str);
 }
 
-export function echo(colorSting: Colors) {
-    console.log(colorSting.toString());
+export function echo(colorString: Colors): void {
+    console.log(String(colorString));
 }
-
-// print(colors("Shadrack").bgGreen.white.bold.strikethrough);

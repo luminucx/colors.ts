@@ -1,4 +1,4 @@
-declare global  {
+declare global {
     interface String {
         strip: string;
         stripColors: string;

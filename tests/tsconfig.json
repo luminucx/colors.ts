@@ -1,9 +1,18 @@
 {
   "compilerOptions": {
     "module": "commonjs",
-    "target": "es5",
-    "sourceMap": false
+    "target": "ES2019",
+    "lib": ["ES2019"],
+    "sourceMap": false,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "outDir": "."
   },
+  "include": [
+    "./**/*.ts"
+  ],
   "exclude": [
     "node_modules"
   ]
