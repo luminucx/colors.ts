@@ -13,12 +13,19 @@ export class System {
             return false;
         }
 
-        if (process.env.TERM === "dumb") {
+        // FORCE_COLOR=0 explicitly disables colors.
+        const force = process.env.FORCE_COLOR;
+        if (force === "0") {
             return false;
         }
 
+        // Explicit opt-in wins over TERM=dumb / non-TTY.
         if (System.colorAllowed() || System.forceColorEnabled()) {
             return true;
+        }
+
+        if (process.env.TERM === "dumb") {
+            return false;
         }
 
         if (System.isWin32()) {

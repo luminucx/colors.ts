@@ -21,7 +21,7 @@
   "license": "MIT",
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json",
-    "test": "npm run build && node tests/test.js && node tests/safe_test.js",
+    "test": "npm run build && node tests/test.js && node tests/safe_test.js && node tests/security_test.js",
     "prepare": "npm run build"
   },
   "engines": {
