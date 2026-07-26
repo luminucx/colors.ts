@@ -25,8 +25,6 @@ Run the full gallery:
 npm run demo
 ```
 
-![colorts demo](docs/demo.png)
-
 ## Safe API (recommended)
 
 ```ts
