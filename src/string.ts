@@ -1,4 +1,5 @@
 // @ts-nocheck
+// Prototype extensions are optional sugar. Prefer: import color from "colorts"
 import color, { styles } from "./colors";
 
 declare global {
@@ -6,33 +7,49 @@ declare global {
         strip: string;
         stripColors: string;
         bgBlack: string;
+        bgBlackBright: string;
         bgBlue: string;
+        bgBlueBright: string;
         bgCyan: string;
+        bgCyanBright: string;
         bgGray: string;
         bgGreen: string;
+        bgGreenBright: string;
         bgGrey: string;
         bgMagenta: string;
+        bgMagentaBright: string;
         bgRed: string;
+        bgRedBright: string;
         bgWhite: string;
+        bgWhiteBright: string;
         bgYellow: string;
+        bgYellowBright: string;
         black: string;
+        blackBright: string;
         blue: string;
+        blueBright: string;
         bold: string;
         cyan: string;
+        cyanBright: string;
         dim: string;
         gray: string;
         green: string;
+        greenBright: string;
         grey: string;
         hidden: string;
         inverse: string;
         italic: string;
         magenta: string;
+        magentaBright: string;
         red: string;
+        redBright: string;
         reset: string;
         strikethrough: string;
         underline: string;
         white: string;
+        whiteBright: string;
         yellow: string;
+        yellowBright: string;
         capitalize: string;
         camelCase: string;
         upperCamelCase: string;
@@ -114,7 +131,6 @@ defineStringGetter("studlyCaps", function(this: string): string {
 
 Object.keys(styles).forEach((styleName: string) => {
     defineStringGetter(styleName, function(this: string): string {
-        // Dynamic style accessors are generated from the shared style map.
         return (color(asString(this)) as any)[styleName].toString();
     });
 });

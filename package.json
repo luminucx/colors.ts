@@ -1,7 +1,7 @@
 {
   "name": "colorts",
-  "description": "Terminal string styling for Node.js with TypeScript support",
-  "version": "1.0.0",
+  "description": "Pure TypeScript terminal colors with truecolor, 256-color, and great DX",
+  "version": "1.1.0",
   "author": "colorts contributors",
   "homepage": "https://github.com/shaselle/colors.ts",
   "bugs": {
@@ -11,8 +11,10 @@
     "terminal",
     "colors",
     "ansi",
+    "truecolor",
     "cli",
-    "typescript"
+    "typescript",
+    "hex"
   ],
   "repository": {
     "type": "git",
@@ -20,8 +22,9 @@
   },
   "license": "MIT",
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json",
-    "test": "npm run build && node tests/test.js && node tests/safe_test.js && node tests/security_test.js",
+    "build": "tsc -p tsconfig.json && tsc -p tests/tsconfig.json && tsc -p examples/tsconfig.json",
+    "test": "npm run build && node tests/test.js && node tests/safe_test.js && node tests/security_test.js && node tests/features_test.js",
+    "demo": "npm run build && FORCE_COLOR=3 COLORTERM=truecolor node examples/demo.js",
     "prepare": "npm run build"
   },
   "engines": {
